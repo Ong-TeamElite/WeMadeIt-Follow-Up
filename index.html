@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>#WeMadeIt Follow Up</title>
+
+  <!-- Chart.js for progress line graph -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --dark: #111827;
+      --soft: #f3f4f6;
+      --green: #16a34a;
+      --red: #dc2626;
+      --gray: #6b7280;
+      --blue: #2563eb;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #111827, #374151);
+      color: white;
+      border-radius: 30px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 54px);
+      letter-spacing: -0.06em;
+      line-height: 1;
+    }
+
+    .hero p {
+      margin: 12px 0 0;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 16px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .lang {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lang button,
+    .btn {
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-weight: 700;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .lang button {
+      background: rgba(255, 255, 255, 0.14);
+      color: white;
+    }
+
+    .lang button.active {
+      background: white;
+      color: #111827;
+    }
+
+    .btn:hover,
+    .lang button:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--dark);
+      color: white;
+    }
+
+    .btn-light {
+      background: var(--soft);
+      color: var(--text);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: white;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 22px 22px 0;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.03em;
+    }
+
+    .card-header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .card-body {
+      padding: 22px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 13px;
+      color: #374151;
+      font-weight: 700;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 13px 13px;
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--text);
+      border-radius: 14px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #9ca3af;
+      box-shadow: 0 0 0 4px rgba(17, 24, 39, 0.07);
+    }
+
+    input[readonly] {
+      background: #f9fafb;
+      color: #4b5563;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      align-items: center;
+    }
+
+    .message {
+      margin-top: 16px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      display: none;
+      font-weight: 650;
+      font-size: 14px;
+    }
+
+    .message.success {
+      display: block;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .message.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .message.info {
+      display: block;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .dashboard-tools {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .summary-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 15px;
+      background: #ffffff;
+    }
+
+    .summary-card .metric {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .summary-card .value {
+      margin-top: 8px;
+      font-size: 26px;
+      font-weight: 850;
+      letter-spacing: -0.04em;
+    }
+
+    .summary-card .compare {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .summary-card.positive {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .summary-card.negative {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .summary-card.neutral {
+      border-color: var(--line);
+      background: #f9fafb;
+    }
+
+    .delta {
+      font-weight: 900;
+    }
+
+    .positive .delta {
+      color: var(--green);
+    }
+
+    .negative .delta {
+      color: var(--red);
+    }
+
+    .neutral .delta {
+      color: var(--gray);
+    }
+
+    .metric-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 750;
+      font-size: 13px;
+      color: #374151;
+      user-select: none;
+    }
+
+    .check-pill input {
+      width: auto;
+      padding: 0;
+      margin: 0;
+      accent-color: #111827;
+    }
+
+    .chart-box {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      height: 390px;
+      margin-top: 12px;
+      background: #fff;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      margin-top: 18px;
+      background: white;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 860px;
+    }
+
+    th,
+    td {
+      padding: 12px 13px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f9fafb;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #4b5563;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .empty {
+      border: 1px dashed #d1d5db;
+      border-radius: 18px;
+      padding: 20px;
+      color: var(--muted);
+      background: #fafafa;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      text-align: center;
+      margin-top: 24px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 18px, 1180px);
+        padding-top: 10px;
+      }
+
+      .hero {
+        flex-direction: column;
+        border-radius: 22px;
+        padding: 22px;
+      }
+
+      .form-grid,
+      .dashboard-tools,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full {
+        grid-column: span 1;
+      }
+
+      .chart-box {
+        height: 320px;
+      }
+
+      .actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <div class="pill" data-i18n="pill">TRME Customer Follow Up</div>
+        <h1 data-i18n="title">#WeMadeIt Follow Up</h1>
+        <p data-i18n="subtitle">TRME Customer Progress Dashboard</p>
+      </div>
+
+      <div class="lang" aria-label="Language switch">
+        <button type="button" id="langEn" class="active">EN</button>
+        <button type="button" id="langTh">TH</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Add Record -->
+      <section class="card">
+        <div class="card-header">
+          <h2 data-i18n="formTitle">Add Follow-Up Record</h2>
+          <p data-i18n="formSubtitle">Fill in body composition data. Fat Mass and Muscle Mass % will calculate automatically.</p>
+        </div>
+
+        <div class="card-body">
+          <form id="followupForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="date" data-i18n="date">Date</label>
+                <input id="date" name="date" type="date" required />
+              </div>
+
+              <div class="field full">
+                <label for="name" data-i18n="name">Name</label>
+                <input id="name" name="name" list="customerList" type="text" placeholder="Customer name" required />
+              </div>
+
+              <div class="field">
+                <label for="age" data-i18n="age">Age (Years)</label>
+                <input id="age" name="age" type="number" min="1" step="1" />
+              </div>
+
+              <div class="field">
+                <label for="sex" data-i18n="sex">Sex</label>
+                <select id="sex" name="sex">
+                  <option value="" data-i18n="selectSex">Select sex</option>
+                  <option value="Male" data-i18n="male">Male</option>
+                  <option value="Female" data-i18n="female">Female</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="height" data-i18n="height">Height (cm)</label>
+                <input id="height" name="height" type="number" min="1" step="0.1" />
+              </div>
+
+              <div class="field">
+                <label for="weight" data-i18n="weight">Weight (kg)</label>
+                <input id="weight" name="weight" type="number" min="1" step="0.1" required />
+              </div>
+
+              <div class="field">
+                <label for="bodyFat" data-i18n="bodyFat">Body Fat %</label>
+                <input id="bodyFat" name="bodyFat" type="number" min="0" max="100" step="0.1" required />
+              </div>
+
+              <div class="field">
+                <label for="fatMass" data-i18n="fatMass">Fat Mass (kg)</label>
+                <input id="fatMass" name="fatMass" type="number" readonly />
+              </div>
+
+              <div class="field">
+                <label for="muscleMass" data-i18n="muscleMass">Muscle Mass (kg)</label>
+                <input id="muscleMass" name="muscleMass" type="number" min="1" step="0.1" required />
+              </div>
+
+              <div class="field">
+                <label for="muscleMassPercent" data-i18n="muscleMassPercent">Muscle Mass %</label>
+                <input id="muscleMassPercent" name="muscleMassPercent" type="number" readonly />
+              </div>
+
+              <div class="field">
+                <label for="muscleMassIndex" data-i18n="muscleMassIndex">Muscle Mass Index</label>
+                <input id="muscleMassIndex" name="muscleMassIndex" type="number" min="1" max="9" step="0.1" />
+              </div>
+
+              <div class="field">
+                <label for="bmr" data-i18n="bmr">BMR (kCal)</label>
+                <input id="bmr" name="bmr" type="number" min="1" step="1" />
+              </div>
+
+              <div class="field">
+                <label for="metabolicAge" data-i18n="metabolicAge">Metabolic Age (Years)</label>
+                <input id="metabolicAge" name="metabolicAge" type="number" min="1" step="1" />
+              </div>
+
+              <div class="field">
+                <label for="visceralFat" data-i18n="visceralFat">Visceral Fat</label>
+                <input id="visceralFat" name="visceralFat" type="number" min="0" step="0.1" />
+              </div>
+
+              <div class="field">
+                <label for="water" data-i18n="water">Water (%)</label>
+                <input id="water" name="water" type="number" min="0" max="100" step="0.1" />
+              </div>
+
+              <div class="field">
+                <label for="bone" data-i18n="bone">Bone (kg)</label>
+                <input id="bone" name="bone" type="number" min="0" step="0.1" />
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn btn-primary" data-i18n="saveRecord">Save Record</button>
+              <button type="button" id="resetBtn" class="btn btn-light" data-i18n="resetForm">Reset Form</button>
+            </div>
+
+            <div id="formMessage" class="message"></div>
+            <p class="small-note" data-i18n="privacyNote">
+              Note: This app stores customer body data in your Google Sheet. Share the website only with trusted people.
+            </p>
+          </form>
+
+          <datalist id="customerList"></datalist>
+        </div>
+      </section>
+
+      <!-- Dashboard -->
+      <section class="card">
+        <div class="card-header">
+          <h2 data-i18n="dashboardTitle">Customer Dashboard</h2>
+          <p data-i18n="dashboardSubtitle">Search a customer to see data table, progress graph, and change from last time.</p>
+        </div>
+
+        <div class="card-body">
+          <div class="dashboard-tools">
+            <div class="field">
+              <label for="dashboardName" data-i18n="searchCustomer">Search Customer</label>
+              <input id="dashboardName" list="customerList" type="text" placeholder="Type customer name" />
+            </div>
+            <button type="button" id="loadDashboardBtn" class="btn btn-blue" data-i18n="loadDashboard">Load Dashboard</button>
+          </div>
+
+          <div id="dashboardMessage" class="message"></div>
+
+          <div id="latestInfo" class="empty" data-i18n="dashboardEmpty">
+            Choose a customer to load progress data.
+          </div>
+
+          <div id="summaryCards" class="summary-grid"></div>
+
+          <div id="metricPicker" class="metric-picker"></div>
+
+          <div class="chart-box">
+            <canvas id="progressChart"></canvas>
+          </div>
+
+          <div id="tableWrap" class="table-wrap" style="display:none;">
+            <table id="progressTable"></table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="footer-note">
+      <span data-i18n="footer">Built for #WeMadeIt TRME Follow Up</span>
+    </div>
+  </div>
+
+  <script>
+    /****************************************************
+     * IMPORTANT SETUP
+     ****************************************************/
+
+    // 1) After deploying Apps Script as Web App, paste the Web App URL here.
+    // It should look like:
+    // https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxx/exec
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbza2r6GC_hOkR4QNfoGvVQqLwduSJBs2WAW26r_i7oM8UBUVnqFZSAaYZFhPc3-I2Dx/exec";
+
+    // 2) Must match APP_TOKEN in Code.gs.
+    // If you leave Code.gs token unchanged, this can stay unchanged for testing.
+    const APP_TOKEN = "CHANGE_ME_TO_ANY_RANDOM_TEXT";
+
+    /****************************************************
+     * Language
+     ****************************************************/
+
+    const I18N = {
+      en: {
+        pill: "TRME Customer Follow Up",
+        title: "#WeMadeIt Follow Up",
+        subtitle: "TRME Customer Progress Dashboard",
+        formTitle: "Add Follow-Up Record",
+        formSubtitle: "Fill in body composition data. Fat Mass and Muscle Mass % will calculate automatically.",
+        date: "Date",
+        name: "Name",
+        age: "Age (Years)",
+        sex: "Sex",
+        selectSex: "Select sex",
+        male: "Male",
+        female: "Female",
+        height: "Height (cm)",
+        weight: "Weight (kg)",
+        bodyFat: "Body Fat %",
+        fatMass: "Fat Mass (kg)",
+        muscleMass: "Muscle Mass (kg)",
+        muscleMassPercent: "Muscle Mass %",
+        muscleMassIndex: "Muscle Mass Index",
+        bmr: "BMR (kCal)",
+        metabolicAge: "Metabolic Age (Years)",
+        visceralFat: "Visceral Fat",
+        water: "Water (%)",
+        bone: "Bone (kg)",
+        saveRecord: "Save Record",
+        resetForm: "Reset Form",
+        privacyNote: "Note: This app stores customer body data in your Google Sheet. Share the website only with trusted people.",
+        dashboardTitle: "Customer Dashboard",
+        dashboardSubtitle: "Search a customer to see data table, progress graph, and change from last time.",
+        searchCustomer: "Search Customer",
+        loadDashboard: "Load Dashboard",
+        dashboardEmpty: "Choose a customer to load progress data.",
+        footer: "Built for #WeMadeIt TRME Follow Up",
+        loading: "Loading...",
+        saving: "Saving record...",
+        saved: "Record saved successfully.",
+        setupError: "Please paste your Google Apps Script Web App URL into SCRIPT_URL first.",
+        customerRequired: "Please enter customer name.",
+        noData: "No records found for this customer.",
+        latestRecord: "Latest record",
+        previous: "Previous",
+        change: "Change",
+        noPrevious: "No previous record yet",
+        tableNo: "No.",
+        tableDate: "Date",
+        improvement: "Improvement",
+        neutral: "Neutral",
+        negative: "Needs attention"
+      },
+      th: {
+        pill: "ติดตามลูกค้า TRME",
+        title: "#WeMadeIt Follow Up",
+        subtitle: "แดชบอร์ดติดตามความก้าวหน้าลูกค้า TRME",
+        formTitle: "เพิ่มข้อมูลติดตามผล",
+        formSubtitle: "กรอกข้อมูลวิเคราะห์ร่างกาย ระบบจะคำนวณ Fat Mass และ Muscle Mass % ให้อัตโนมัติ",
+        date: "วันที่",
+        name: "ชื่อ",
+        age: "อายุ (ปี)",
+        sex: "เพศ",
+        selectSex: "เลือกเพศ",
+        male: "ชาย",
+        female: "หญิง",
+        height: "ส่วนสูง (ซม.)",
+        weight: "น้ำหนัก (กก.)",
+        bodyFat: "ไขมันในร่างกาย %",
+        fatMass: "มวลไขมัน (กก.)",
+        muscleMass: "มวลกล้ามเนื้อ (กก.)",
+        muscleMassPercent: "มวลกล้ามเนื้อ %",
+        muscleMassIndex: "ดัชนีมวลกล้ามเนื้อ",
+        bmr: "BMR (kCal)",
+        metabolicAge: "อายุระบบเผาผลาญ (ปี)",
+        visceralFat: "ไขมันช่องท้อง",
+        water: "น้ำในร่างกาย (%)",
+        bone: "มวลกระดูก (กก.)",
+        saveRecord: "บันทึกข้อมูล",
+        resetForm: "ล้างฟอร์ม",
+        privacyNote: "หมายเหตุ: แอปนี้เก็บข้อมูลร่างกายลูกค้าใน Google Sheet ของคุณ ควรแชร์เว็บไซต์ให้เฉพาะคนที่ไว้ใจเท่านั้น",
+        dashboardTitle: "แดชบอร์ดลูกค้า",
+        dashboardSubtitle: "ค้นหาชื่อลูกค้าเพื่อดูตารางข้อมูล กราฟความก้าวหน้า และการเปลี่ยนแปลงจากครั้งก่อน",
+        searchCustomer: "ค้นหาลูกค้า",
+        loadDashboard: "โหลดแดชบอร์ด",
+        dashboardEmpty: "เลือกชื่อลูกค้าเพื่อดูข้อมูลความก้าวหน้า",
+        footer: "สร้างสำหรับ #WeMadeIt TRME Follow Up",
+        loading: "กำลังโหลด...",
+        saving: "กำลังบันทึกข้อมูล...",
+        saved: "บันทึกข้อมูลเรียบร้อยแล้ว",
+        setupError: "กรุณาวาง Google Apps Script Web App URL ใน SCRIPT_URL ก่อน",
+        customerRequired: "กรุณาใส่ชื่อลูกค้า",
+        noData: "ยังไม่มีข้อมูลของลูกค้าคนนี้",
+        latestRecord: "ข้อมูลล่าสุด",
+        previous: "ครั้งก่อน",
+        change: "เปลี่ยนแปลง",
+        noPrevious: "ยังไม่มีข้อมูลครั้งก่อน",
+        tableNo: "ครั้งที่",
+        tableDate: "วันที่",
+        improvement: "ดีขึ้น",
+        neutral: "คงที่",
+        negative: "ควรติดตาม"
+      }
+    };
+
+    let currentLang = localStorage.getItem("wemadeit_lang") || "en";
+    let customers = [];
+    let currentRecords = [];
+    let progressChart = null;
+
+    const metricConfigs = [
+      { key: "weight", field: "weight", direction: "down", color: "#2563eb" },
+      { key: "bodyFat", field: "bodyFat", direction: "down", color: "#dc2626" },
+      { key: "fatMass", field: "fatMass", direction: "down", color: "#f97316" },
+      { key: "muscleMassPercent", field: "muscleMassPercent", direction: "up", color: "#16a34a" },
+      { key: "muscleMass", field: "muscleMass", direction: "up", color: "#7c3aed" },
+      { key: "visceralFat", field: "visceralFat", direction: "down", color: "#be123c" },
+      { key: "water", field: "water", direction: "neutral", color: "#0891b2" }
+    ];
+
+    /****************************************************
+     * Init
+     ****************************************************/
+
+    document.addEventListener("DOMContentLoaded", function() {
+      setToday();
+      bindEvents();
+      applyLanguage();
+      renderMetricPicker();
+      recalculateLive();
+      initialLoad();
+    });
+
+    function bindEvents() {
+      document.getElementById("langEn").addEventListener("click", () => setLanguage("en"));
+      document.getElementById("langTh").addEventListener("click", () => setLanguage("th"));
+
+      ["weight", "bodyFat", "muscleMass"].forEach(id => {
+        document.getElementById(id).addEventListener("input", recalculateLive);
+      });
+
+      document.getElementById("followupForm").addEventListener("submit", handleSubmit);
+      document.getElementById("resetBtn").addEventListener("click", resetForm);
+      document.getElementById("loadDashboardBtn").addEventListener("click", loadDashboard);
+    }
+
+    async function initialLoad() {
+      try {
+        if (!isScriptUrlReady()) return;
+        await api("setup", {});
+        await loadCustomers();
+      } catch (err) {
+        showMessage("formMessage", err.message, "error");
+      }
+    }
+
+    /****************************************************
+     * API with JSONP
+     ****************************************************/
+
+    function isScriptUrlReady() {
+      return SCRIPT_URL && !SCRIPT_URL.includes("PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE");
+    }
+
+    function api(action, data = {}) {
+      return new Promise((resolve, reject) => {
+        if (!isScriptUrlReady()) {
+          reject(new Error(t("setupError")));
+          return;
+        }
+
+        const callbackName = "jsonp_cb_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+        const script = document.createElement("script");
+
+        const url = new URL(SCRIPT_URL);
+        url.searchParams.set("action", action);
+        url.searchParams.set("callback", callbackName);
+        url.searchParams.set("token", APP_TOKEN);
+
+        Object.keys(data).forEach(key => {
+          if (data[key] !== undefined && data[key] !== null) {
+            url.searchParams.set(key, data[key]);
+          }
+        });
+
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error("Request timeout. Please check Apps Script deployment permission."));
+        }, 25000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[callbackName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[callbackName] = function(response) {
+          cleanup();
+
+          if (!response || response.ok !== true) {
+            reject(new Error(response && response.error ? response.error : "Unknown error"));
+            return;
+          }
+
+          resolve(response.result);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error("Cannot connect to Google Apps Script Web App."));
+        };
+
+        script.src = url.toString();
+        document.body.appendChild(script);
+      });
+    }
+
+    /****************************************************
+     * Form
+     ****************************************************/
+
+    async function handleSubmit(event) {
+      event.preventDefault();
+
+      try {
+        const data = getFormData();
+
+        if (!data.name) {
+          showMessage("formMessage", t("customerRequired"), "error");
+          return;
+        }
+
+        showMessage("formMessage", t("saving"), "info");
+
+        await api("addRecord", data);
+
+        showMessage("formMessage", t("saved"), "success");
+
+        await loadCustomers();
+
+        document.getElementById("dashboardName").value = data.name;
+        await loadDashboard();
+
+      } catch (err) {
+        showMessage("formMessage", err.message, "error");
+      }
+    }
+
+    function getFormData() {
+      return {
+        date: valueOf("date"),
+        name: valueOf("name"),
+        age: valueOf("age"),
+        sex: valueOf("sex"),
+        height: valueOf("height"),
+        weight: valueOf("weight"),
+        bodyFat: valueOf("bodyFat"),
+        muscleMass: valueOf("muscleMass"),
+        muscleMassIndex: valueOf("muscleMassIndex"),
+        bmr: valueOf("bmr"),
+        metabolicAge: valueOf("metabolicAge"),
+        visceralFat: valueOf("visceralFat"),
+        water: valueOf("water"),
+        bone: valueOf("bone")
+      };
+    }
+
+    function valueOf(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function resetForm() {
+      document.getElementById("followupForm").reset();
+      setToday();
+      recalculateLive();
+      hideMessage("formMessage");
+    }
+
+    function setToday() {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      document.getElementById("date").value = d.toISOString().slice(0, 10);
+    }
+
+    function recalculateLive() {
+      const weight = numberFromInput("weight");
+      const bodyFat = numberFromInput("bodyFat");
+      const muscleMass = numberFromInput("muscleMass");
+
+      const fatMassInput = document.getElementById("fatMass");
+      const musclePercentInput = document.getElementById("muscleMassPercent");
+
+      if (weight > 0 && bodyFat >= 0) {
+        fatMassInput.value = round2(weight * bodyFat / 100);
+      } else {
+        fatMassInput.value = "";
+      }
+
+      if (weight > 0 && muscleMass > 0) {
+        musclePercentInput.value = round2(muscleMass / weight * 100);
+      } else {
+        musclePercentInput.value = "";
+      }
+    }
+
+    function numberFromInput(id) {
+      const value = parseFloat(document.getElementById(id).value);
+      return isNaN(value) ? "" : value;
+    }
+
+    /****************************************************
+     * Customers
+     ****************************************************/
+
+    async function loadCustomers() {
+      const result = await api("getCustomers", {});
+      customers = result.customers || [];
+
+      const datalist = document.getElementById("customerList");
+      datalist.innerHTML = customers
+        .map(c => `<option value="${escapeHtml(c.name)}"></option>`)
+        .join("");
+    }
+
+    /****************************************************
+     * Dashboard
+     ****************************************************/
+
+    async function loadDashboard() {
+      const name = document.getElementById("dashboardName").value.trim();
+
+      if (!name) {
+        showMessage("dashboardMessage", t("customerRequired"), "error");
+        return;
+      }
+
+      try {
+        showMessage("dashboardMessage", t("loading"), "info");
+
+        const result = await api("getCustomerData", { name });
+        currentRecords = (result.records || []).slice().sort(sortByDateThenNo);
+
+        hideMessage("dashboardMessage");
+
+        if (!currentRecords.length) {
+          renderEmptyDashboard(t("noData"));
+          return;
+        }
+
+        renderDashboard(result.customer || name, currentRecords);
+      } catch (err) {
+        showMessage("dashboardMessage", err.message, "error");
+      }
+    }
+
+    function renderDashboard(customerName, records) {
+      const latest = records[records.length - 1];
+
+      document.getElementById("latestInfo").className = "empty";
+      document.getElementById("latestInfo").innerHTML = `
+        <strong>${escapeHtml(customerName)}</strong><br>
+        ${t("latestRecord")}: ${escapeHtml(latest.date || "")}
+      `;
+
+      renderSummaryCards(records);
+      renderMetricPicker();
+      renderChart(records);
+      renderTable(records);
+    }
+
+    function renderEmptyDashboard(message) {
+      document.getElementById("latestInfo").className = "empty";
+      document.getElementById("latestInfo").textContent = message;
+      document.getElementById("summaryCards").innerHTML = "";
+      document.getElementById("metricPicker").innerHTML = "";
+      document.getElementById("tableWrap").style.display = "none";
+
+      if (progressChart) {
+        progressChart.destroy();
+        progressChart = null;
+      }
+    }
+
+    function renderSummaryCards(records) {
+      const latest = records[records.length - 1];
+      const previous = records.length > 1 ? records[records.length - 2] : null;
+
+      const html = metricConfigs.map(metric => {
+        const latestValue = toNumber(latest[metric.field]);
+        const previousValue = previous ? toNumber(previous[metric.field]) : null;
+
+        let deltaHtml = `<span>${t("noPrevious")}</span>`;
+        let cardClass = "neutral";
+
+        if (previous && isFinite(latestValue) && isFinite(previousValue)) {
+          const diff = round2(latestValue - previousValue);
+          cardClass = getCardClass(metric, diff);
+          deltaHtml = `
+            <span class="delta">${formatDiff(diff)}</span>
+            <span> ${t("change")} ${t("previous").toLowerCase()}</span>
+          `;
+        }
+
+        return `
+          <div class="summary-card ${cardClass}">
+            <div class="metric">${metricLabel(metric.key)}</div>
+            <div class="value">${formatValue(latestValue)}</div>
+            <div class="compare">${deltaHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("summaryCards").innerHTML = html;
+    }
+
+    function getCardClass(metric, diff) {
+      if (!diff) return "neutral";
+      if (metric.direction === "neutral") return "neutral";
+      if (metric.direction === "down") return diff < 0 ? "positive" : "negative";
+      if (metric.direction === "up") return diff > 0 ? "positive" : "negative";
+      return "neutral";
+    }
+
+    function renderMetricPicker() {
+      const container = document.getElementById("metricPicker");
+      if (!container) return;
+
+      const defaultChecked = ["weight", "bodyFat", "fatMass", "muscleMass", "muscleMassPercent"];
+
+      container.innerHTML = metricConfigs.map(metric => {
+        const checked = defaultChecked.includes(metric.key) ? "checked" : "";
+        return `
+          <label class="check-pill">
+            <input type="checkbox" class="metric-check" value="${metric.key}" ${checked}>
+            ${metricLabel(metric.key)}
+          </label>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".metric-check").forEach(input => {
+        input.addEventListener("change", () => renderChart(currentRecords));
+      });
+    }
+
+    function selectedMetrics() {
+      return Array.from(document.querySelectorAll(".metric-check:checked"))
+        .map(input => input.value);
+    }
+
+    function renderChart(records) {
+      const ctx = document.getElementById("progressChart");
+      if (!ctx) return;
+
+      const selected = selectedMetrics();
+      const labels = records.map(r => r.date || "");
+
+      const datasets = metricConfigs
+        .filter(metric => selected.includes(metric.key))
+        .map(metric => ({
+          label: metricLabel(metric.key),
+          data: records.map(r => {
+            const n = toNumber(r[metric.field]);
+            return isFinite(n) ? n : null;
+          }),
+          borderColor: metric.color,
+          backgroundColor: metric.color,
+          tension: 0.32,
+          borderWidth: 3,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          spanGaps: true
+        }));
+
+      if (progressChart) {
+        progressChart.destroy();
+      }
+
+      progressChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            intersect: false,
+            mode: "index"
+          },
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: {
+                usePointStyle: true,
+                boxWidth: 8
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return `${context.dataset.label}: ${context.parsed.y}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                display: false
+              }
+            },
+            y: {
+              beginAtZero: false
+            }
+          }
+        }
+      });
+    }
+
+    function renderTable(records) {
+      const tableWrap = document.getElementById("tableWrap");
+      const table = document.getElementById("progressTable");
+
+      const newestFirst = records.slice().reverse();
+
+      const headers = [
+        t("tableNo"),
+        t("tableDate"),
+        metricLabel("weight"),
+        metricLabel("bodyFat"),
+        metricLabel("fatMass"),
+        metricLabel("muscleMass"),
+        metricLabel("muscleMassPercent"),
+        metricLabel("visceralFat"),
+        metricLabel("water")
+      ];
+
+      const bodyRows = newestFirst.map(r => `
+        <tr>
+          <td>${escapeHtml(r.no)}</td>
+          <td>${escapeHtml(r.date)}</td>
+          <td>${formatValue(r.weight)}</td>
+          <td>${formatValue(r.bodyFat)}</td>
+          <td>${formatValue(r.fatMass)}</td>
+          <td>${formatValue(r.muscleMass)}</td>
+          <td>${formatValue(r.muscleMassPercent)}</td>
+          <td>${formatValue(r.visceralFat)}</td>
+          <td>${formatValue(r.water)}</td>
+        </tr>
+      `).join("");
+
+      table.innerHTML = `
+        <thead>
+          <tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+      `;
+
+      tableWrap.style.display = "block";
+    }
+
+    /****************************************************
+     * Helpers
+     ****************************************************/
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("wemadeit_lang", lang);
+      applyLanguage();
+
+      if (currentRecords.length) {
+        renderSummaryCards(currentRecords);
+        renderMetricPicker();
+        renderChart(currentRecords);
+        renderTable(currentRecords);
+      }
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[currentLang][key]) {
+          el.textContent = I18N[currentLang][key];
+        }
+      });
+
+      document.getElementById("langEn").classList.toggle("active", currentLang === "en");
+      document.getElementById("langTh").classList.toggle("active", currentLang === "th");
+
+      document.getElementById("name").placeholder = currentLang === "th" ? "ชื่อลูกค้า" : "Customer name";
+      document.getElementById("dashboardName").placeholder = currentLang === "th" ? "พิมพ์ชื่อลูกค้า" : "Type customer name";
+    }
+
+    function t(key) {
+      return I18N[currentLang][key] || I18N.en[key] || key;
+    }
+
+    function metricLabel(key) {
+      const labels = {
+        weight: t("weight"),
+        bodyFat: t("bodyFat"),
+        fatMass: t("fatMass"),
+        muscleMass: t("muscleMass"),
+        muscleMassPercent: t("muscleMassPercent"),
+        visceralFat: t("visceralFat"),
+        water: t("water")
+      };
+
+      return labels[key] || key;
+    }
+
+    function sortByDateThenNo(a, b) {
+      const da = new Date(a.date).getTime() || 0;
+      const db = new Date(b.date).getTime() || 0;
+      if (da !== db) return da - db;
+      return (Number(a.no) || 0) - (Number(b.no) || 0);
+    }
+
+    function toNumber(value) {
+      const n = Number(value);
+      return isNaN(n) ? NaN : n;
+    }
+
+    function round2(num) {
+      return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatValue(value) {
+      const n = Number(value);
+      if (!isFinite(n)) return "-";
+      return Number.isInteger(n) ? String(n) : String(round2(n));
+    }
+
+    function formatDiff(diff) {
+      if (!diff) return "±0";
+      return diff > 0 ? "+" + formatValue(diff) : formatValue(diff);
+    }
+
+    function showMessage(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "message " + type;
+    }
+
+    function hideMessage(id) {
+      const el = document.getElementById(id);
+      el.textContent = "";
+      el.className = "message";
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+  </script>
+</body>
+</html>
