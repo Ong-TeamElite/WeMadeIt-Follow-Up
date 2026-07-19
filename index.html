@@ -509,6 +509,15 @@
               </div>
 
               <div class="field">
+                <label for="followUpType" data-i18n="followUpType">Follow-Up Type</label>
+                <select id="followUpType" name="followUpType">
+                  <option value="" data-i18n="selectFollowUpType">Select type</option>
+                  <option value="TRME_USER" data-i18n="trmeUser">TRME User</option>
+                  <option value="FOLLOW_UP" data-i18n="followUp">Follow Up</option>
+                </select>
+              </div>
+
+              <div class="field">
                 <label for="height" data-i18n="height">Height (cm)</label>
                 <input id="height" name="height" type="number" min="1" step="0.1" />
               </div>
@@ -551,6 +560,11 @@
               <div class="field">
                 <label for="metabolicAge" data-i18n="metabolicAge">Metabolic Age (Years)</label>
                 <input id="metabolicAge" name="metabolicAge" type="number" min="1" step="1" />
+              </div>
+
+              <div class="field">
+                <label for="prysmScore" data-i18n="prysmScore">PRYSM Score</label>
+                <input id="prysmScore" name="prysmScore" type="number" min="0" step="1" placeholder="Optional" />
               </div>
 
               <div class="field">
@@ -658,6 +672,10 @@
         selectSex: "Select sex",
         male: "Male",
         female: "Female",
+        followUpType: "Follow-Up Type",
+        selectFollowUpType: "Select type",
+        trmeUser: "TRME User",
+        followUp: "Follow Up",
         height: "Height (cm)",
         weight: "Weight (kg)",
         bodyFat: "Body Fat %",
@@ -667,6 +685,7 @@
         muscleMassIndex: "Muscle Mass Index",
         bmr: "BMR (kCal)",
         metabolicAge: "Metabolic Age (Years)",
+        prysmScore: "PRYSM Score",
         visceralFat: "Visceral Fat",
         water: "Water (%)",
         bone: "Bone (kg)",
@@ -682,6 +701,7 @@
         loading: "Loading...",
         saving: "Saving record...",
         saved: "Record saved successfully.",
+        prefilled: "BMR scan data transferred successfully. Review the fields, add height if available, then save.",
         setupError: "Please paste your Google Apps Script Web App URL into SCRIPT_URL first.",
         customerRequired: "Please enter customer name.",
         noData: "No records found for this customer.",
@@ -708,6 +728,10 @@
         selectSex: "เลือกเพศ",
         male: "ชาย",
         female: "หญิง",
+        followUpType: "ประเภทการติดตาม",
+        selectFollowUpType: "เลือกประเภท",
+        trmeUser: "ผู้ใช้ TRME",
+        followUp: "ติดตามผล",
         height: "ส่วนสูง (ซม.)",
         weight: "น้ำหนัก (กก.)",
         bodyFat: "ไขมันในร่างกาย %",
@@ -717,6 +741,7 @@
         muscleMassIndex: "ดัชนีมวลกล้ามเนื้อ",
         bmr: "BMR (kCal)",
         metabolicAge: "อายุระบบเผาผลาญ (ปี)",
+        prysmScore: "คะแนน PRYSM",
         visceralFat: "ไขมันช่องท้อง",
         water: "น้ำในร่างกาย (%)",
         bone: "มวลกระดูก (กก.)",
@@ -732,6 +757,7 @@
         loading: "กำลังโหลด...",
         saving: "กำลังบันทึกข้อมูล...",
         saved: "บันทึกข้อมูลเรียบร้อยแล้ว",
+        prefilled: "รับข้อมูลจากหน้า BMR เรียบร้อยแล้ว กรุณาตรวจสอบข้อมูล เพิ่มส่วนสูงหากมี แล้วกดบันทึก",
         setupError: "กรุณาวาง Google Apps Script Web App URL ใน SCRIPT_URL ก่อน",
         customerRequired: "กรุณาใส่ชื่อลูกค้า",
         noData: "ยังไม่มีข้อมูลของลูกค้าคนนี้",
@@ -758,6 +784,7 @@
       { key: "fatMass", field: "fatMass", direction: "down", color: "#f97316" },
       { key: "muscleMassPercent", field: "muscleMassPercent", direction: "up", color: "#16a34a" },
       { key: "muscleMass", field: "muscleMass", direction: "up", color: "#7c3aed" },
+      { key: "prysmScore", field: "prysmScore", direction: "up", color: "#0f766e" },
       { key: "visceralFat", field: "visceralFat", direction: "down", color: "#be123c" },
       { key: "water", field: "water", direction: "neutral", color: "#0891b2" }
     ];
@@ -770,8 +797,12 @@
       setToday();
       bindEvents();
       applyLanguage();
+      const wasPrefilled = applyPrefillFromUrl();
       renderMetricPicker();
       recalculateLive();
+      if (wasPrefilled) {
+        showMessage("formMessage", t("prefilled"), "info");
+      }
       initialLoad();
     });
 
@@ -896,6 +927,7 @@
         name: valueOf("name"),
         age: valueOf("age"),
         sex: valueOf("sex"),
+        followUpType: valueOf("followUpType"),
         height: valueOf("height"),
         weight: valueOf("weight"),
         bodyFat: valueOf("bodyFat"),
@@ -903,6 +935,7 @@
         muscleMassIndex: valueOf("muscleMassIndex"),
         bmr: valueOf("bmr"),
         metabolicAge: valueOf("metabolicAge"),
+        prysmScore: valueOf("prysmScore"),
         visceralFat: valueOf("visceralFat"),
         water: valueOf("water"),
         bone: valueOf("bone")
@@ -911,6 +944,50 @@
 
     function valueOf(id) {
       return document.getElementById(id).value.trim();
+    }
+
+    function applyPrefillFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const source = params.get("source");
+      const hasTransferData = source === "BMR_CALCULATION" || params.has("name") || params.has("weight");
+
+      if (!hasTransferData) return false;
+
+      const fieldMap = {
+        date: ["date"],
+        name: ["name"],
+        age: ["age"],
+        sex: ["sex"],
+        followUpType: ["followUpType"],
+        height: ["height"],
+        weight: ["weight"],
+        bodyFat: ["bodyFat", "fat"],
+        muscleMass: ["muscleMass", "muscle"],
+        muscleMassIndex: ["muscleMassIndex", "muscleIdx"],
+        bmr: ["bmr"],
+        metabolicAge: ["metabolicAge", "bioAge"],
+        prysmScore: ["prysmScore", "prysm"],
+        visceralFat: ["visceralFat", "visceral"],
+        water: ["water"],
+        bone: ["bone"]
+      };
+
+      Object.entries(fieldMap).forEach(([fieldId, paramNames]) => {
+        const input = document.getElementById(fieldId);
+        if (!input) return;
+
+        for (const paramName of paramNames) {
+          if (params.has(paramName)) {
+            input.value = params.get(paramName) || "";
+            break;
+          }
+        }
+      });
+
+      recalculateLive();
+      document.getElementById("dashboardName").value = params.get("name") || "";
+      document.getElementById("followupForm").scrollIntoView({ behavior: "smooth", block: "start" });
+      return true;
     }
 
     function resetForm() {
@@ -1069,7 +1146,7 @@
       const container = document.getElementById("metricPicker");
       if (!container) return;
 
-      const defaultChecked = ["weight", "bodyFat", "fatMass", "muscleMass", "muscleMassPercent"];
+      const defaultChecked = ["weight", "bodyFat", "fatMass", "muscleMass", "muscleMassPercent", "prysmScore"];
 
       container.innerHTML = metricConfigs.map(metric => {
         const checked = defaultChecked.includes(metric.key) ? "checked" : "";
@@ -1176,6 +1253,7 @@
         metricLabel("fatMass"),
         metricLabel("muscleMass"),
         metricLabel("muscleMassPercent"),
+        metricLabel("prysmScore"),
         metricLabel("visceralFat"),
         metricLabel("water")
       ];
@@ -1189,6 +1267,7 @@
           <td>${formatValue(r.fatMass)}</td>
           <td>${formatValue(r.muscleMass)}</td>
           <td>${formatValue(r.muscleMassPercent)}</td>
+          <td>${formatValue(r.prysmScore)}</td>
           <td>${formatValue(r.visceralFat)}</td>
           <td>${formatValue(r.water)}</td>
         </tr>
@@ -1235,6 +1314,7 @@
       document.getElementById("langTh").classList.toggle("active", currentLang === "th");
 
       document.getElementById("name").placeholder = currentLang === "th" ? "ชื่อลูกค้า" : "Customer name";
+      document.getElementById("prysmScore").placeholder = currentLang === "th" ? "ไม่บังคับ" : "Optional";
       document.getElementById("dashboardName").placeholder = currentLang === "th" ? "พิมพ์ชื่อลูกค้า" : "Type customer name";
     }
 
@@ -1249,6 +1329,7 @@
         fatMass: t("fatMass"),
         muscleMass: t("muscleMass"),
         muscleMassPercent: t("muscleMassPercent"),
+        prysmScore: t("prysmScore"),
         visceralFat: t("visceralFat"),
         water: t("water")
       };
@@ -1264,6 +1345,7 @@
     }
 
     function toNumber(value) {
+      if (value === "" || value === null || value === undefined) return NaN;
       const n = Number(value);
       return isNaN(n) ? NaN : n;
     }
@@ -1273,6 +1355,7 @@
     }
 
     function formatValue(value) {
+      if (value === "" || value === null || value === undefined) return "-";
       const n = Number(value);
       if (!isFinite(n)) return "-";
       return Number.isInteger(n) ? String(n) : String(round2(n));
